@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator GCD & Kombinasi Linear</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+
+    <style>
+        :root {
+            --bg-color: #0d041a;
+            --card-color: rgba(10, 23, 55, 0.25);
+            --border-color: rgba(0, 255, 255, 0.2);
+            --neon-glow: rgba(0, 255, 255, 0.7);
+            --text-color: #e0e5ff;
+            --accent-color: #00ffff;
+            --font-display: 'Orbitron', sans-serif;
+            --font-mono: 'Roboto Mono', monospace;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-display);
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(100, 100, 255, 0.1), transparent 30%),
+                radial-gradient(circle at 85% 30%, rgba(0, 255, 255, 0.1), transparent 40%);
+        }
+
+        /* --- Header --- */
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+            animation: fadeInDown 1s ease-out;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--accent-color);
+            text-shadow: 0 0 10px var(--neon-glow), 0 0 20px var(--neon-glow);
+        }
+
+        /* --- Main Calculator --- */
+        .calculator-container {
+            width: 100%;
+            max-width: 600px;
+            background: var(--card-color);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            animation: fadeInUp 1s ease-out 0.5s backwards;
+        }
+
+        .input-form .input-group {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 12px 16px;
+            font-family: var(--font-display);
+            font-size: 1rem;
+            background-color: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-color);
+            transition: all 0.3s ease;
+        }
+
+        .input-field::placeholder {
+            color: rgba(224, 229, 255, 0.5);
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 15px rgba(0, 255, 255, 0.5);
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .calc-button {
+            flex-grow: 1;
+            padding: 14px;
+            font-family: var(--font-display);
+            font-size: 1.1rem;
+            font-weight: 500;
+            background-color: var(--accent-color);
+            color: var(--bg-color);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+        }
+
+        .calc-button:hover {
+            background-color: #fff;
+            box-shadow: 0 0 20px var(--neon-glow);
+        }
+        
+        #btn-kombinasi {
+            background-color: transparent;
+            color: var(--accent-color);
+            border: 1px solid var(--accent-color);
+            display: none; /* Initially hidden */
+        }
+        
+        #btn-kombinasi:hover {
+            background-color: var(--accent-color);
+            color: var(--bg-color);
+        }
+
+
+        /* --- Output Section --- */
+        .output-section {
+            width: 100%;
+            max-width: 600px;
+            margin-top: 2rem;
+        }
+        
+        #output-container, #kombinasi-container {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.5s ease, transform 0.5s ease;
+            max-height: 0;
+            overflow: hidden;
+        }
+        
+        #output-container.visible, #kombinasi-container.visible {
+            opacity: 1;
+            transform: translateY(0);
+            max-height: 1000px; /* Large enough */
+        }
+        
+        .result-card, .steps-card, .kombinasi-card {
+            background: var(--card-color);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            color: var(--accent-color);
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        #final-result {
+            text-align: center;
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        #final-result .gcd-value {
+            color: var(--accent-color);
+            text-shadow: 0 0 8px var(--neon-glow);
+        }
+
+        #steps-list {
+            list-style: none;
+            font-family: var(--font-mono);
+            font-size: 1.1rem;
+            line-height: 1.8;
+            text-align: center;
+        }
+
+        .step-item {
+            opacity: 0;
+            transform: translateX(-20px);
+            animation: slideIn 0.5s ease forwards;
+        }
+        
+        #kombinasi-steps {
+            font-family: var(--font-mono);
+            font-size: 1rem;
+            line-height: 1.8;
+            text-align: left;
+        }
+        
+        #kombinasi-steps p {
+            margin-bottom: 1rem;
+        }
+        
+        #kombinasi-steps .equation {
+            background-color: rgba(0,0,0,0.2);
+            padding: 10px;
+            border-radius: 6px;
+            border-left: 3px solid var(--accent-color);
+        }
+        
+        #kombinasi-steps .final-equation {
+            font-size: 1.1rem;
+            font-weight: bold;
+            text-align: center;
+            color: var(--accent-color);
+        }
+
+
+        /* --- Footer --- */
+        .footer {
+            margin-top: 2rem;
+            text-align: center;
+            font-size: 0.9rem;
+            color: rgba(224, 229, 255, 0.6);
+            animation: fadeInUp 1s ease-out 1s backwards;
+        }
+        
+        /* --- Animations --- */
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <h1>Kalkulator GCD</h1>
+    </header>
+
+    <main class="calculator-container">
+        <form class="input-form" id="gcd-form">
+            <div class="input-group">
+                <input type="number" id="num1" class="input-field" placeholder="Bilangan pertama" required>
+                <input type="number" id="num2" class="input-field" placeholder="Bilangan kedua" required>
+            </div>
+            <div class="button-group">
+                <button type="submit" class="calc-button">Hitung GCD</button>
+                <button type="button" class="calc-button" id="btn-kombinasi">Kombinasi Linear</button>
+            </div>
+        </form>
+    </main>
+
+    <section class="output-section">
+        <div id="output-container">
+            <div class="result-card">
+                <h2 class="card-title">Hasil Akhir</h2>
+                <p id="final-result"></p>
+            </div>
+            <div class="steps-card">
+                <h2 class="card-title">Langkah-Langkah Algoritma Euclid</h2>
+                <ul id="steps-list"></ul>
+            </div>
+        </div>
+        
+        <div id="kombinasi-container">
+            <div class="kombinasi-card">
+                <h2 class="card-title">Proses Kombinasi Linear (Substitusi Balik)</h2>
+                <div id="kombinasi-steps"></div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <p>Ridwan Hasyim Umar | 140110220078</p>
+    </footer>
+
+    <script>
+        // Store state to be accessible by both functions
+        let calculatorState = {};
+    
+        document.getElementById('gcd-form').addEventListener('submit', function(event) {
+            event.preventDefault();
+
+            let numA = parseInt(document.getElementById('num1').value);
+            let numB = parseInt(document.getElementById('num2').value);
+            
+            if (isNaN(numA) || isNaN(numB)) {
+                alert("Mohon masukkan kedua bilangan dengan benar.");
+                return;
+            }
+
+            const originalA = Math.abs(numA);
+            const originalB = Math.abs(numB);
+
+            let a = originalA;
+            let b = originalB;
+
+            if (b > a) {
+                [a, b] = [b, a];
+            }
+
+            const steps = [];
+            let currentA = a;
+            let currentB = b;
+
+            while (currentB !== 0) {
+                const quotient = Math.floor(currentA / currentB);
+                const remainder = currentA % currentB;
+                
+                steps.push({ a: currentA, q: quotient, b: currentB, r: remainder });
+                
+                currentA = currentB;
+                currentB = remainder;
+            }
+            
+            const gcd = currentA;
+
+            // Save state for linear combination
+            calculatorState = {
+                originalA: originalA,
+                originalB: originalB,
+                gcd: gcd,
+                steps: steps
+            };
+
+            displayResults(a, b, gcd, steps.map(s => `${s.a} = ${s.q} × ${s.b} + <strong>${s.r}</strong>`));
+            
+            // Show linear combination button if possible
+            const btnKombinasi = document.getElementById('btn-kombinasi');
+            if (steps.length > 0) {
+                btnKombinasi.style.display = 'block';
+            } else {
+                btnKombinasi.style.display = 'none';
+            }
+            // Hide previous results
+            document.getElementById('kombinasi-container').classList.remove('visible');
+        });
+
+        function displayResults(a, b, gcd, formattedSteps) {
+            const outputContainer = document.getElementById('output-container');
+            const resultElement = document.getElementById('final-result');
+            const stepsListElement = document.getElementById('steps-list');
+
+            resultElement.innerHTML = `GCD(${a}, ${b}) = <span class="gcd-value">${gcd}</span>`;
+            stepsListElement.innerHTML = '';
+            
+            if (formattedSteps.length > 0) {
+                 formattedSteps.forEach((step, index) => {
+                    const li = document.createElement('li');
+                    li.classList.add('step-item');
+                    li.style.animationDelay = `${index * 0.15}s`;
+                    li.innerHTML = step;
+                    stepsListElement.appendChild(li);
+                });
+            } else {
+                 const li = document.createElement('li');
+                 li.textContent = `GCD adalah ${gcd} karena salah satu bilangan adalah 0.`;
+                 stepsListElement.appendChild(li);
+            }
+
+            outputContainer.classList.add('visible');
+        }
+
+        document.getElementById('btn-kombinasi').addEventListener('click', function() {
+            const { originalA, originalB, gcd, steps } = calculatorState;
+            const kombContainer = document.getElementById('kombinasi-container');
+            const kombStepsEl = document.getElementById('kombinasi-steps');
+            
+            kombStepsEl.innerHTML = ''; // Clear previous content
+
+            // Equations in `r = a - q*b` form
+            const equations = steps.filter(s => s.r !== 0).map(s => {
+                return { r: s.r, a: s.a, b: s.b, q: s.q };
+            });
+
+            if (equations.length === 0) {
+                kombStepsEl.innerHTML = `<p>Tidak ada langkah substitusi karena salah satu input adalah kelipatan yang lain.</p>`;
+                kombContainer.classList.add('visible');
+                return;
+            }
+
+            let html = `<p>Kita mulai dari persamaan terakhir yang sisanya tidak nol:</p>`;
+
+            // Start with the last equation
+            let lastEq = equations[equations.length - 1];
+            html += `<p class="equation">${gcd} = ${lastEq.a} - ${lastEq.q} × ${lastEq.b}</p>`;
+            
+            // Initial coefficients {number: coefficient}
+            let coeffs = {};
+            coeffs[lastEq.a] = 1;
+            coeffs[lastEq.b] = -lastEq.q;
+            
+            // Work backwards from the second to last equation
+            for (let i = equations.length - 2; i >= 0; i--) {
+                const eqToSub = equations[i];
+                const numToReplace = eqToSub.r;
+
+                if (coeffs[numToReplace] !== undefined) {
+                    html += `<p>Substitusikan ${numToReplace} = ${eqToSub.a} - ${eqToSub.q} × ${eqToSub.b}:</p>`;
+
+                    const multiplier = coeffs[numToReplace];
+                    delete coeffs[numToReplace];
+
+                    // Update coefficients
+                    coeffs[eqToSub.a] = (coeffs[eqToSub.a] || 0) + multiplier;
+                    coeffs[eqToSub.b] = (coeffs[eqToSub.b] || 0) - (multiplier * eqToSub.q);
+
+                    let terms = Object.keys(coeffs)
+                        .sort((a,b) => b-a) // show larger number first
+                        .map(num => `(${coeffs[num]})×<strong>${num}</strong>`)
+                        .join(' + ')
+                        .replace(/\+ \(-/g, '- (');
+                    
+                    html += `<p class="equation">${gcd} = ${terms}</p>`;
+                }
+            }
+
+            const x = coeffs[originalA] || coeffs[originalB] || 0;
+            const y = coeffs[originalA] === x ? coeffs[originalB] : coeffs[originalA] || 0;
+
+            html += `<p>Setelah semua substitusi, kita mendapatkan bentuk <strong>ax + by = gcd(a, b)</strong>:</p>`;
+            html += `<p class="final-equation">(${x}) × ${originalA} + (${y}) × ${originalB} = ${gcd}</p>`;
+
+            kombStepsEl.innerHTML = html;
+            kombContainer.classList.add('visible');
+             // Scroll to the new content
+            kombContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+
+    </script>
+</body>
+</html>
